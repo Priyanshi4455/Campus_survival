@@ -752,8 +752,10 @@ def get_choice_feedback(question, choice_index):
     choices = question["choices"]
     if choice_index < 0 or choice_index >= len(choices):
         raise ValueError("choice_index is out of range")
-
-    feedback = choices[choice_index].get("feedback")
+    choice = choices[choice_index]
+    if not isinstance(choice, dict):
+        raise ValueError("selected choice must be a dictionary")
+    feedback = choice.get("feedback")
     if not isinstance(feedback, str):
         raise ValueError("selected choice has no valid feedback")
     return feedback
@@ -778,6 +780,10 @@ def apply_choice(player, question, choice_index):
         raise ValueError("choice_index is out of range")
 
     choice = choices[choice_index]
+    if not isinstance(choice, dict):
+        raise ValueError("selected choice must be a dictionary")
+    if not isinstance(choice.get("effects", {}), dict):
+        raise ValueError("selected choice must contain a valid effects dictionary")
     effects = _get_effects(choice)
 
     # Validate effects before mutating anything, avoiding partial updates.

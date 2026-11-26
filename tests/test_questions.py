@@ -104,6 +104,21 @@ class QuestionsModuleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             questions.get_choice_feedback(question, -1)
 
+    def test_malformed_choice_and_effects_raise_value_error(self):
+        malformed_choice = {
+            "id": "TEST", "day": 1, "title": "Test", "scenario": "Test",
+            "choices": ["not a choice"],
+        }
+        with self.assertRaises(ValueError):
+            questions.apply_choice(self.player, malformed_choice, 0)
+
+        malformed_effects = {
+            "id": "TEST", "day": 1, "title": "Test", "scenario": "Test",
+            "choices": [{"text": "Test", "effects": "bad", "feedback": "Test"}],
+        }
+        with self.assertRaises(ValueError):
+            questions.apply_choice(self.player, malformed_effects, 0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

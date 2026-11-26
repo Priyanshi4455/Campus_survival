@@ -107,6 +107,29 @@ class EngineIntegrationTests(unittest.TestCase):
         self.assertIn("MCA002", data)
         self.assertEqual(data["MCA002"]["name"], "Aarav")
 
+    def test_saved_question_order_is_used_for_resume(self):
+        self.create()
+        self.engine.start_game("MCA001")
+        custom_order = [
+            "D15Q1", "D14Q1", "D13Q1", "D12Q1", "D11Q1",
+            "D10Q1", "D9Q1", "D8Q1", "D7Q1", "D6Q1",
+            "D5Q1", "D4Q1", "D3Q1", "D2Q1", "D1Q1",
+        ]
+        self.engine.player["question_order"] = custom_order
+        self.engine.player["current_day"] = 3
+        question = self.engine._prepare_question()
+        self.assertEqual(question["id"], "D13Q1")
+
+    def test_same_day_choice_cannot_be_submitted_twice(self):
+        self.create()
+        self.engine.start_game("MCA001")
+        self.assertTrue(self.engine.submit_choice(0))
+        self.engine.player["current_day"] = 1
+        self.engine.current_question = self.engine._prepare_question()
+        self.assertFalse(self.engine.submit_choice(1))
+        loaded = login.load_player("MCA001")
+        self.assertEqual(len(loaded["answers"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -7,6 +7,7 @@ from questions import (
     apply_choice,
     generate_question_order,
     get_question,
+    get_question_by_id,
 )
 from achievements import (
     calculate_score,
@@ -62,9 +63,17 @@ class GameEngine:
         if not isinstance(self.player, dict):
             return None
         day = self.player.get("current_day", 1)
-        if not self.player.get("question_order"):
+        if not isinstance(day, int) or isinstance(day, bool) or not 1 <= day <= 15:
+            day = 1
+            self.player["current_day"] = day
+        order = self.player.get("question_order")
+        if not isinstance(order, list) or len(order) < 15:
             self.player["question_order"] = generate_question_order(self.player["student_id"])
-        question = get_question(day, self.player["student_id"])
+            order = self.player["question_order"]
+        question_id = order[day - 1] if day - 1 < len(order) else None
+        question = get_question_by_id(question_id) if isinstance(question_id, str) else None
+        if question is None:
+            question = get_question(day, self.player["student_id"])
         if question is None:
             return None
         # The question data's original day is part of the source scenario ID.
@@ -115,6 +124,20 @@ class GameEngine:
     def submit_choice(self, choice_index):
         """Apply a decision, record history, save, then advance to next day."""
         if not isinstance(self.player, dict) or not isinstance(self.current_question, dict):
+            return False
+        if self.player.get("completed") is True:
+            self._show("show_message", "This semester is already complete.", "warning")
+            return False
+        day = self.player.get("current_day", 1)
+        if not isinstance(day, int) or isinstance(day, bool) or not 1 <= day <= 15:
+            self._show("show_message", "Invalid game day.", "error")
+            return False
+        answers = self.player.get("answers")
+        if isinstance(answers, list) and any(
+            isinstance(answer, dict) and answer.get("day") == day
+            for answer in answers
+        ):
+            self._show("show_message", "A choice has already been recorded for this day.", "warning")
             return False
         try:
             question = self.current_question

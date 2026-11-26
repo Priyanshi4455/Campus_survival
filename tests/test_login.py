@@ -88,6 +88,12 @@ class LoginModuleTests(unittest.TestCase):
     def test_save_rejects_unregistered_player(self):
         self.assertFalse(login.save_player({"student_id": "UNKNOWN", "name": "X"}))
 
+    def test_profile_identity_limits_and_control_characters_are_rejected(self):
+        self.assertIsNone(login.create_profile("X" * 33, "Mannu"))
+        self.assertIsNone(login.create_profile("MCA001", "N" * 81))
+        self.assertIsNone(login.create_profile("MCA\n001", "Mannu"))
+        self.assertIsNone(login.create_profile("MCA001", "Man\u0000nu"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

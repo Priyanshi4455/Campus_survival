@@ -106,6 +106,10 @@ def create_profile(student_id, name):
         return None
     if not isinstance(name, str) or not name.strip():
         return None
+    if len(student_id.strip()) > 32 or len(name.strip()) > 80:
+        return None
+    if any(ord(character) < 32 for character in student_id.strip() + name.strip()):
+        return None
 
     student_id = student_id.strip()
     name = name.strip()

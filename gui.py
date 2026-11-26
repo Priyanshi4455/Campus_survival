@@ -473,7 +473,11 @@ def update_stats(player):
 
 def show_settings(player, on_resume, on_main_menu, on_restart, on_quit):
     """Show settings; toggles and slider update player['settings'] immediately."""
-    settings = player.setdefault("settings", {})
+    saved_settings = player.get("settings")
+    if not isinstance(saved_settings, dict):
+        saved_settings = {}
+        player["settings"] = saved_settings
+    settings = saved_settings
     settings.setdefault("music", True)
     settings.setdefault("sound_effects", True)
     settings.setdefault("volume", 50)
